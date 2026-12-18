@@ -9,7 +9,19 @@ PROJ="$(cd "$(dirname "$0")" && pwd -W 2>/dev/null || pwd)"
 OBJ="$PROJ/build/obj"
 mkdir -p "$OBJ"
 
-# msvc-dev-cmd 已把 cl/link/rc 放入 PATH 并设置 INCLUDE/LIB
+# msvc-dev-cmd 已设置 INCLUDE/LIB/VCToolsInstallDir/WindowsSdkDir 等环境。
+# 关键：Git Bash 里 `link` 会先命中 coreutils 的 link，必须用 MSVC 的绝对路径。
+VCT="${VCToolsInstallDir:-${VCINSTALLDIR}Tools/MSVC/14.52.37025/}"
+VCT="${VCT%/}"
+LINK_EXE="$VCT/bin/Hostx64/x64/link.exe"
+CL_EXE="$VCT/bin/Hostx64/x64/cl.exe"
+SDK="${WindowsSdkDir%/}"
+SDKV="${WindowsSDKVersion%\\}"
+RC_EXE="$SDK/bin/$SDKV/x64/rc.exe"
+[ -x "$LINK_EXE" ] || LINK_EXE="link.exe"
+[ -x "$CL_EXE" ] || CL_EXE="cl"
+[ -x "$RC_EXE" ] || RC_EXE="rc"
+
 CFLAGS=(/nologo /c /MT /O1 /std:c++17 /utf-8 /EHsc /W3 /GS- /Gy /GF
   /DWIN32 /D_WINDOWS /DNDEBUG /D_UNICODE /DUNICODE
   /D_WIN32_WINNT=0x0601 /DWINVER=0x0601 /D_ATL_CSTRING_EXPLICIT_CONSTRUCTORS
@@ -29,22 +41,22 @@ OBJS=()
 for f in "${CPPS[@]}"; do
   name=$(echo "$f" | tr '/' '_' | sed 's/\.cpp$/.obj/')
   echo "== CC $f =="
-  cl "${CFLAGS[@]}" "/Fo$OBJ/$name" "$PROJ/$f"
+  "$CL_EXE" "${CFLAGS[@]}" "/Fo$OBJ/$name" "$PROJ/$f"
   OBJS+=("$OBJ/$name")
 done
 for f in "${CS[@]}"; do
   name=$(echo "$f" | tr '/' '_' | sed 's/\.c$/.obj/')
   echo "== CC $f =="
-  cl "${CFLAGS[@]}" /TC "/Fo$OBJ/$name" "$PROJ/$f"
+  "$CL_EXE" "${CFLAGS[@]}" /TC "/Fo$OBJ/$name" "$PROJ/$f"
   OBJS+=("$OBJ/$name")
 done
 
 echo "== RC resource =="
-rc /nologo /c 65001 "/I$PROJ/src/res" "/fo$OBJ/Reader.res" "$PROJ/src/res/Reader.rc"
+"$RC_EXE" /nologo /c 65001 "/I$PROJ/src/res" "/fo$OBJ/Reader.res" "$PROJ/src/res/Reader.rc"
 
 echo "== LINK =="
 mkdir -p "$PROJ/build"
-link /nologo /MACHINE:X64 /SUBSYSTEM:WINDOWS /OPT:REF /OPT:ICF \
+"$LINK_EXE" /nologo /MACHINE:X64 /SUBSYSTEM:WINDOWS /OPT:REF /OPT:ICF \
   "/OUT:$PROJ/build/ReaderWTL.exe" "$OBJ/Reader.res" "${OBJS[@]}" \
   comctl32.lib shell32.lib user32.lib gdi32.lib advapi32.lib comdlg32.lib gdiplus.lib ole32.lib
 
