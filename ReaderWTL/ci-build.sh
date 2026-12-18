@@ -4,7 +4,8 @@
 set -euo pipefail
 export MSYS2_ARG_CONV_EXCL="*"
 
-PROJ="$(cd "$(dirname "$0")" && pwd)"
+# 用 pwd -W 取 Windows 风格路径(D:/a/...)，避免 MSYS 把 /d/a/... 当作选项传给 cl.exe
+PROJ="$(cd "$(dirname "$0")" && pwd -W 2>/dev/null || pwd)"
 OBJ="$PROJ/build/obj"
 mkdir -p "$OBJ"
 
