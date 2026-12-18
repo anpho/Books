@@ -1,0 +1,11 @@
+{
+  "name": "reader-wtl",
+  "version-string": "1.0.0",
+  "description": "Win32/WTL offline ebook reader (EPUB/TXT/FB2/HTML/...), static single-exe build.",
+  "dependencies": [
+    {
+      "name": "zlib",
+      "description": "raw DEFLATE for EPUB/ZIP members; no Win7 system equivalent"
+    }
+  ]
+}
