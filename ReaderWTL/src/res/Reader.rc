@@ -1,0 +1,116 @@
+// Reader.rc - 资源脚本（图标/菜单/加速键/版本/对话框/manifest）
+#include "resource.h"
+#include <windows.h>
+#include <winres.h>   // IDOK / IDCANCEL 等对话框标准控件 ID
+
+1 24 "app.manifest"
+
+/////////////////////////////////////////////////////////////////////////////
+// 菜单
+IDR_MENU MENU
+BEGIN
+    POPUP "文件(&F)"
+    BEGIN
+        MENUITEM "打开...(&O)\tCtrl+O",       ID_FILE_OPEN
+        MENUITEM "关闭(&C)",                  ID_FILE_CLOSE
+        MENUITEM SEPARATOR
+        MENUITEM "退出(&X)",                  ID_FILE_EXIT
+    END
+    POPUP "视图(&V)"
+    BEGIN
+        MENUITEM "目录(&T)\tF9",              ID_VIEW_TOC
+        MENUITEM "全屏(&F)\tF11",             ID_VIEW_FULLSCREEN
+        MENUITEM SEPARATOR
+        MENUITEM "设置...(&S)\tCtrl+P",       ID_VIEW_SETTINGS
+    END
+    POPUP "导航(&N)"
+    BEGIN
+        MENUITEM "上一页\tPgUp",              ID_NAV_PREV
+        MENUITEM "下一页\tPgDn",              ID_NAV_NEXT
+        MENUITEM SEPARATOR
+        MENUITEM "上一章\tCtrl+Left",         ID_NAV_PREVCHAPTER
+        MENUITEM "下一章\tCtrl+Right",        ID_NAV_NEXTCHAPTER
+    END
+    POPUP "帮助(&H)"
+    BEGIN
+        MENUITEM "关于(&A)",                  ID_HELP_ABOUT
+    END
+END
+
+/////////////////////////////////////////////////////////////////////////////
+// 加速键
+IDR_ACCEL ACCELERATORS
+BEGIN
+    "O",            ID_FILE_OPEN,       VIRTKEY, CONTROL
+    "P",            ID_VIEW_SETTINGS,   VIRTKEY, CONTROL
+    VK_F9,          ID_VIEW_TOC,        VIRTKEY
+    VK_F11,         ID_VIEW_FULLSCREEN, VIRTKEY
+    VK_PRIOR,       ID_NAV_PREV,        VIRTKEY
+    VK_NEXT,        ID_NAV_NEXT,        VIRTKEY
+END
+
+/////////////////////////////////////////////////////////////////////////////
+// 设置对话框
+IDD_SETTINGS DIALOGEX 0, 0, 400, 260
+STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "设置"
+FONT 9, "Segoe UI", 0, 0, 0x0
+BEGIN
+    CONTROL         "",IDC_TAB_SETTINGS,"SysTabControl32",0x0,7,7,386,205
+    // 第 0 页：字体与排版（所有静态标签都有独立 ID，随页隐藏）
+    LTEXT           "字体:",IDC_LBL_FONTFAMILY,20,48,40,12
+    COMBOBOX        IDC_EDIT_FONTFAMILY,62,45,180,120,CBS_DROPDOWNLIST | CBS_SORT | CBS_HASSTRINGS | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "字号:",IDC_LBL_FONTSIZE,250,48,30,12
+    COMBOBOX        IDC_EDIT_FONTSIZE,282,45,46,120,CBS_DROPDOWNLIST | CBS_HASSTRINGS | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "行距(%):",IDC_LBL_LINESPACING,20,72,50,12
+    EDITTEXT        IDC_EDIT_LH,72,69,60,16,ES_AUTOHSCROLL
+    AUTOCHECKBOX    "自动断字",IDC_CHK_AUTOHYPH,160,70,100,14
+    // 第 1 页：页边距
+    LTEXT           "左边距:",IDC_LBL_LEFTMARGIN,20,48,45,12
+    EDITTEXT        IDC_EDIT_LM,70,45,50,16,ES_AUTOHSCROLL
+    LTEXT           "右边距:",IDC_LBL_RIGHTMARGIN,140,48,45,12
+    EDITTEXT        IDC_EDIT_RM,190,45,50,16,ES_AUTOHSCROLL
+    LTEXT           "上边距:",IDC_LBL_TOPMARGIN,20,72,45,12
+    EDITTEXT        IDC_EDIT_TM,70,69,50,16,ES_AUTOHSCROLL
+    LTEXT           "下边距:",IDC_LBL_BOTTOMMARGIN,140,72,45,12
+    EDITTEXT        IDC_EDIT_BM,190,69,50,16,ES_AUTOHSCROLL
+    // 第 2 页：行为
+    AUTOCHECKBOX    "显示时间",IDC_CHK_TIME,20,45,90,14
+    AUTOCHECKBOX    "显示进度",IDC_CHK_POSITION,140,45,90,14
+    AUTOCHECKBOX    "扫描子目录",IDC_CHK_SCANSUBDIRS,20,69,100,14
+    LTEXT           "书架路径:",IDC_LBL_BOOKPATH,20,94,50,12
+    EDITTEXT        IDC_EDIT_BOOKPATH,72,91,250,16,ES_AUTOHSCROLL
+    PUSHBUTTON      "浏览...",IDC_BTN_BROWSE,330,91,55,16
+    DEFPUSHBUTTON   "确定",IDOK,280,232,50,16
+    PUSHBUTTON      "取消",IDCANCEL,336,232,50,16
+END
+
+/////////////////////////////////////////////////////////////////////////////
+// 版本信息
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 1,0,0,0
+ PRODUCTVERSION 1,0,0,0
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0
+ FILEOS VOS__WINDOWS32
+ FILETYPE VFT_APP
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName",      "ReaderWTL"
+            VALUE "FileDescription",  "Offline Ebook Reader (WTL/Win32)"
+            VALUE "FileVersion",      "1.0.0.0"
+            VALUE "InternalName",     "ReaderWTL"
+            VALUE "OriginalFilename", "ReaderWTL.exe"
+            VALUE "ProductName",      "ReaderWTL"
+            VALUE "ProductVersion",   "1.0.0.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

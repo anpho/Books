@@ -1,13 +1,24 @@
-makefiles/target.mk
-.cproject
-.project
-.settings
-*.o
-*.d
-*.pyc
-zlibrary/core/libzlcore.so*
-zlibrary/text/libzltext.so*
-zlibrary/ui/zlui-qt4.so
-zlibrary/ui/zlui-gtk.so
-zlibrary/ui/zlui-qt.so
-fbreader/FBReader
+# Build outputs
+*.obj
+*.exe
+*.pdb
+*.ilk
+*.exp
+*.tlog
+*.log
+ReaderWTL/x64/
+ReaderWTL/Debug/
+ReaderWTL/Release/
+ReaderWTL/_build_obj/
+ReaderWTL/_build_log/
+ReaderWTL/_smokebuild.bat
+ReaderWTL/_build_direct.sh
+ReaderWTL/_link_direct.sh
+
+# Large test samples (kept locally, not committed)
+ReaderWTL/samples/*.epub
+ReaderWTL/samples/*.txt
+ReaderWTL/samples/booksrc/
+
+# WorkBuddy internal data
+.workbuddy/

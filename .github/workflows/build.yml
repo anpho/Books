@@ -1,0 +1,44 @@
+name: Build ReaderWTL
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup MSVC (x64 native tools)
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Build (Release, static /MT, single EXE)
+        run: bash ReaderWTL/ci-build.sh
+
+      - name: Verify artifact (PE header + <500KB)
+        shell: pwsh
+        run: |
+          $exe = "ReaderWTL/build/ReaderWTL.exe"
+          if (-not (Test-Path $exe)) { throw "EXE not found: $exe" }
+          $size = (Get-Item $exe).Length
+          Write-Host "ReaderWTL.exe size: $size bytes"
+          if ($size -gt 512000) { throw "EXE exceeds 500KB target: $size bytes" }
+          $bytes = [System.IO.File]::ReadAllBytes($exe)
+          if ($bytes[0] -ne 0x4D -or $bytes[1] -ne 0x5A) { throw "Not a valid PE (MZ header missing)" }
+          Write-Host "PE header OK, size OK (<500KB)"
+
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: ReaderWTL-x64
+          path: ReaderWTL/build/ReaderWTL.exe
+          if-no-files-found: error
